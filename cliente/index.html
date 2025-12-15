@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión - Bancos y Cajeros</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <!-- Sección de Login -->
+    <div id="loginSection">
+        <h1>Iniciar Sesión</h1>
+        <div id="avisoError" class="error-message"></div>
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">Usuario:</label>
+                <input type="text" id="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Contraseña:</label>
+                <input type="password" id="password" required>
+            </div>
+            <div class="form-actions">
+                <button type="button" id="loginBtn" class="btn btn-primary">Ingresar</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Sección Principal (visible solo cuando se autentica) -->
+    <div id="mainSection" style="display:none;">
+        <header class="header">
+            <h1>Sistema de Gestión</h1>
+            <div class="user-controls">
+                <span id="perfilInfo" class="user-info"></span>
+                <button id="perfilBtn" class="btn btn-secondary">Mi Perfil</button>
+                <button id="logoutBtn" class="btn btn-danger">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <!-- Pestañas de navegación -->
+        <div class="tabs">
+            <button class="tab-button" data-tab="bancos">Bancos</button>
+            <button class="tab-button" data-tab="cajeros">Cajeros</button>
+        </div>
+
+        <!-- Mensaje de bienvenida inicial -->
+        <div id="welcome-message" class="welcome-content active">
+            <div class="welcome-card">
+                <h2>👋 ¡Bienvenido al Sistema de Gestión!</h2>
+                <p>Selecciona una opción del menú superior para comenzar:</p>
+                <div class="welcome-options">
+                    <div class="option-card" onclick="document.querySelector('[data-tab=bancos]').click()">
+                        <div class="option-icon">🏦</div>
+                        <h3>Bancos</h3>
+                        <p>Gestiona la información de bancos y códigos de transacción</p>
+                    </div>
+                    <div class="option-card" onclick="document.querySelector('[data-tab=cajeros]').click()">
+                        <div class="option-icon">👤</div>
+                        <h3>Cajeros</h3>
+                        <p>Administra el personal de cajeros y sus calificaciones</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenido de Bancos -->
+        <div id="bancos-tab" class="tab-content" style="display: none;">
+            <div class="toolbar">
+                <button id="nuevoBanco" class="btn btn-primary" style="display: none;">Crear Nuevo Banco</button>
+            </div>
+
+            <table id="tablaBancos" class="data-table" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Código transacción</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpoTabla">
+                    <!-- Los datos se cargarán dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Contenido de Cajeros -->
+        <div id="cajeros-tab" class="tab-content" style="display: none;">
+            <div class="toolbar">
+                <button id="nuevoCajero" class="btn btn-primary" style="display: none;">Crear Nuevo Cajero</button>
+            </div>
+
+            <table id="tablaCajeros" class="data-table" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombres</th>
+                        <th>Apellidos</th>
+                        <th>Ciudad</th>
+                        <th>Teléfono</th>
+                        <th>Ranking</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpoTablaCajeros">
+                    <!-- Los datos se cargarán dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Modal para crear/editar banco -->
+        <div id="bancoModal" class="modal">
+            <div class="modal-content">
+                <h2 id="modalTitulo">Nuevo Banco</h2>
+                <form id="bancoForm">
+                    <input type="hidden" id="codigo">
+                    <div class="form-group">
+                        <label for="nombre">Nombre:</label>
+                        <input type="text" id="nombre" required maxlength="200">
+                    </div>
+                    <div class="form-group">
+                        <label for="cod_transaccion">Código Transacción:</label>
+                        <input type="text" id="cod_transaccion" required maxlength="4">
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <button type="reset" class="btn btn-secondary">Limpiar</button>
+                        <button type="button" id="cancelar" class="btn btn-danger">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal para crear/editar cajero -->
+        <div id="cajeroModal" class="modal">
+            <div class="modal-content">
+                <h2 id="modalTituloCajero">Nuevo Cajero</h2>
+                <form id="cajeroForm">
+                    <input type="hidden" id="cajeroId">
+                    <div class="form-group">
+                        <label for="cajeroNombres">Nombres:</label>
+                        <input type="text" id="cajeroNombres" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="cajeroApellidos">Apellidos:</label>
+                        <input type="text" id="cajeroApellidos" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="cajeroCiudad">Ciudad:</label>
+                        <input type="text" id="cajeroCiudad" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="cajeroTelefono">Teléfono:</label>
+                        <input type="tel" id="cajeroTelefono" required maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label for="cajeroRanking">Ranking (1-5):</label>
+                        <select id="cajeroRanking" required>
+                            <option value="1">⭐ 1 Estrella</option>
+                            <option value="2">⭐⭐ 2 Estrellas</option>
+                            <option value="3" selected>⭐⭐⭐ 3 Estrellas</option>
+                            <option value="4">⭐⭐⭐⭐ 4 Estrellas</option>
+                            <option value="5">⭐⭐⭐⭐⭐ 5 Estrellas</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                        <button type="reset" class="btn btn-secondary">Limpiar</button>
+                        <button type="button" id="cancelarCajero" class="btn btn-danger">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Modal de Perfil -->
+        <div id="perfilModal" class="modal">
+            <div class="modal-content">
+                <h2>Mi Perfil</h2>
+                <form id="perfilForm">
+                    <div class="form-group">
+                        <label for="editNombre">Nombre:</label>
+                        <input type="text" id="editNombre" class="editable-field">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editUsername">Usuario:</label>
+                        <div id="viewUsername" class="readonly-field"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editEmail">Email:</label>
+                        <input type="email" id="editEmail" class="editable-field">
+                    </div>
+                    
+                    <div class="form-group" id="rolContainer">
+                        <label for="editRol">Rol:</label>
+                        <div id="viewRol" class="readonly-field"></div>
+                        <select id="editRol" class="editable-field" style="display:none;">
+                            <option value="lector">Lector</option>
+                            <option value="editor">Editor</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" id="passwordContainer" style="display:none;">
+                        <label for="currentPassword">Contraseña Actual:</label>
+                        <input type="password" id="currentPassword">
+                        
+                        <label for="newPassword">Nueva Contraseña:</label>
+                        <input type="password" id="newPassword">
+                        
+                        <label for="confirmPassword">Confirmar Nueva Contraseña:</label>
+                        <input type="password" id="confirmPassword">
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button type="button" id="editarPerfilBtn" class="btn btn-primary">Editar Perfil</button>
+                        <button type="button" id="cambiarPasswordBtn" class="btn btn-secondary">Cambiar Contraseña</button>
+                        <button type="button" id="guardarPerfilBtn" class="btn btn-success" style="display:none;">Guardar Cambios</button>
+                        <button type="button" id="cancelarEdicionBtn" class="btn btn-danger" style="display:none;">Cancelar</button>
+                        <button type="button" id="cerrarPerfil" class="btn btn-secondary">Cerrar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/banco.js"></script>
+</body>
+
+</html>
